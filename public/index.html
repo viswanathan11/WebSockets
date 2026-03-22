@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Application</title>
+    <style>
+      #message-box {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid black;
+        width: 200px;
+        min-width: 200px;
+        min-height: 200px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Chating.....</h1>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <input type="text" id="message" placeholder="Enter message" />
+    <button id="sendBtn">Send</button>
+    <div id="message-box"></div>
+    <script>
+      const socket = io();
+      const sendBtn = document.getElementById("sendBtn");
+      const messageInput = document.getElementById("message");
+      const chat = document.getElementById("message-box");
+      //send message to the user
+      function sendMessage(e) {
+        const message = messageInput.value;
+        console.log("you: " + message);
+        // this function send data to server
+        socket.emit("user-message", message);
+        const send = document.createElement("p");
+        send.textContent = `you: ${message}`;
+        chat.appendChild(send);
+        messageInput.value="";
+      }
+      sendBtn.addEventListener("click",sendMessage);
+      messageInput.addEventListener('keypress',(e)=>{
+        if(e.key==="Enter"){
+            sendMessage(e);
+        }
+      });
+      //recieve message from the user
+      socket.on("message", (message) => {
+        console.log("user :" + message);
+        const recieve = document.createElement("p");
+        recieve.textContent = `user: ${message}`;
+        chat.appendChild(recieve);
+      });
+    </script>
+  </body>
+</html>
